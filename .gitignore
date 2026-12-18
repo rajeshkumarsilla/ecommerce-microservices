@@ -1,0 +1,17 @@
+# Maven build outputs
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+
+# Eclipse / STS / IntelliJ files
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
