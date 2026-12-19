@@ -29,7 +29,7 @@ public class ExternalServiceClient {
                 .body(CustomerResponse.class);
     }
 
-    public ProductResponse fetchProduct(Long productId) {
+    public ProductResponse fetchProduct1(Long productId) {
         return restClient.get()
                 .uri(productServiceUrl + "/{id}", productId)
                 .retrieve()
@@ -41,5 +41,18 @@ public class ExternalServiceClient {
                 .uri(productServiceUrl + "/{id}/reduce-stock?qty={qty}", productId, quantity)
                 .retrieve()
                 .toBodilessEntity();
+    }
+
+    @CircuitBreaker(name = "productService", fallbackMethod = "productFallback")
+    @Retry(name = "productService")
+    public ProductResponse fetchProduct(Long productId) {
+        return restClient.get()
+            .uri("http://product-service:8082/api/v1/products/{id}", productId)
+            .retrieve()
+            .body(ProductResponse.class);
+    }
+
+    public ProductDto productFallback(Long productId, Throwable t) {
+        throw new ServiceUnavailableException("Product catalog temporarily unavailable. Please retry shortly.");
     }
 }
