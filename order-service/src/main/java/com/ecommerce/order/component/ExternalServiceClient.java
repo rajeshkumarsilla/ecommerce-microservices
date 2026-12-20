@@ -2,6 +2,12 @@ package com.ecommerce.order.component;
 
 import com.ecommerce.order.dto.OrderDTOs.CustomerResponse;
 import com.ecommerce.order.dto.OrderDTOs.ProductResponse;
+
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
+
+import javax.naming.ServiceUnavailableException;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -47,12 +53,12 @@ public class ExternalServiceClient {
     @Retry(name = "productService")
     public ProductResponse fetchProduct(Long productId) {
         return restClient.get()
-            .uri("http://product-service:8082/api/v1/products/{id}", productId)
+            .uri(productServiceUrl + "/{id}", productId)
             .retrieve()
             .body(ProductResponse.class);
     }
 
-    public ProductDto productFallback(Long productId, Throwable t) {
+    public ProductResponse productFallback(Long productId, Throwable t) throws ServiceUnavailableException {
         throw new ServiceUnavailableException("Product catalog temporarily unavailable. Please retry shortly.");
     }
 }
